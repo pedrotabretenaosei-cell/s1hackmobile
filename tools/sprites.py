@@ -48,6 +48,15 @@ def num(s):
     return -v if neg else v
 
 
+TILE_PADRAO = {"Tile_Pal1": 0, "Tile_Pal2": 0x2000, "Tile_Pal3": 0x4000,
+               "Tile_Pal4": 0x6000, "Tile_Prio": 0x8000,
+               "Tile_FlipX": 0x800, "Tile_FlipY": 0x1000}
+
+
+def faltando(expr, consts):
+    return sorted({n for n in re.findall(r"(?:ArtTile|Tile)_\w+", expr) if n not in consts})
+
+
 def avaliar(expr, consts):
     try:
         e = expr.strip()
@@ -59,9 +68,9 @@ def avaliar(expr, consts):
         def troca(mm):
             return str(consts[mm.group(0)])
 
-        e = re.sub(r"ArtTile_\w+", troca, e)
+        e = re.sub(r"(?:ArtTile|Tile)_\w+", troca, e)
         e = re.sub(r"\$([0-9a-fA-F]+)", r"0x\1", e)
-        if not re.fullmatch(r"[0-9a-fA-FxX+\-*/()<>\s]+", e):
+        if not re.fullmatch(r"[0-9a-fA-FxX+\-*/()<>|&~^\s]+", e):
             return None
         return int(eval(e, {"__builtins__": {}}, {}))
     except Exception:
@@ -314,10 +323,12 @@ ZONAS = [("SLZ", "Star_Light"), ("SYZ", "Spring_Yard"), ("SBZ", "Scrap_Brain"),
          ("GHZ", "Green_Hill"), ("LZ", "Labyrinth"), ("MZ", "Marble"), ("FZ", "Final")]
 CATEGORIAS = [
     ("chefes", r"boss|eggman|robotnik|prison|capsule|egg"),
-    ("inimigos", r"buzz|crab|chopper|jaws|burro|moto|newt|yadrin|bat|ball ?hog|"
-                 r"orbinaut|caterkiller|bomb|basaran|enemy"),
-    ("itens", r"ring|monitor|spring|spike|shield|invinc|point|bubble|explosion|"
-              r"animal|flicky|lamp|signpost|star"),
+    ("inimigos", r"buzz|crab|chopper|jaws|burro|moto|newt|yadrin|bat|ball ?hog|hog|"
+                 r"orbinaut|orbi|caterkiller|bomb|basaran|enemy|splats"),
+    ("itens", r"ring|monitor|spring|spike|shield|invinc|point|signpost|lamp|star|"
+              r"flicky|animal|bumper"),
+    ("efeitos", r"fire|flash|splash|vanish|explo|geyser|bubble|lava|warp|smoke"),
+    ("estagio_especial", r"(^|[ _])ss|special|chaos|glass"),
 ]
 
 
@@ -369,15 +380,20 @@ def objeto_sonic():
                 print("  ", l)
         sys.exit(1)
     todas = [entradas_dplc(q2[x]) for x in ordem2]
+    troca = False
     if any(c > 16 for es in todas for c, s in es):
         todas = [[(s, c) for c, s in es] for es in todas]
+        troca = True
     frames = []
     for i, rot in enumerate(ordem):
         es = todas[i] if i < len(todas) else []
         local = [s + k for c, s in es for k in range(c)]
         frames.append((rot, pecas_mapa(q[rot]), Fonte(arte, 0, local, 0)))
     return {"nome": "sonic", "pasta": SAIDA / "sonic", "frames": frames,
-            "grupos": grupos_de([f[0] for f in frames]), "arte": None}
+            "grupos": grupos_de([f[0] for f in frames]), "arte": None,
+            "dplc": {"caminho": dplc, "troca": troca,
+                     "rotulos": [ordem2[i] if i < len(ordem2) else None
+                                 for i in range(len(ordem))]}}
 
 
 def descobrir_objetos(pals):
@@ -388,15 +404,25 @@ def descobrir_objetos(pals):
     artes = {m.group(1): m.group(2) for m in
              re.finditer(r'^\s*(\w+)\s*:?\s*binclude\s+"([^"]+)"', txt, re.M | re.I)}
 
-    consts = {}
-    for nome in ("_Constants.asm", "Constants.asm"):
-        p = RAIZ / nome
-        if p.exists():
-            for m in re.finditer(r"^\s*(ArtTile_\w+)\s*(?:=|equ)\s*([^;\r\n]+)",
-                                 ler(p), re.M | re.I):
-                v = avaliar(m.group(2), consts)
-                if v is not None:
-                    consts[m.group(1)] = v
+    consts = dict(TILE_PADRAO)
+    pend = []
+    arqs_const = sorted(RAIZ.glob("*.asm")) + sorted((RAIZ / "_inc").rglob("*.asm"))
+    for p in arqs_const:
+        for m in re.finditer(r"^\s*((?:ArtTile|Tile)_\w+)\s*:?\s*(?:=|equ)\s*([^;\r\n]+)",
+                             ler(p), re.M):
+            pend.append((m.group(1), m.group(2)))
+    for _ in range(12):
+        mudou = False
+        for item in list(pend):
+            v = avaliar(item[1], consts)
+            if v is not None:
+                consts[item[0]] = v
+                pend.remove(item)
+                mudou = True
+        if not mudou:
+            break
+    for nome, ex in pend[:10]:
+        log(f"aviso: constante nao resolvida: {nome} = {ex.strip()}")
 
     plc = []
     zonas = {}
@@ -427,14 +453,16 @@ def descobrir_objetos(pals):
     for p in fontes:
         t = ler(p)
         gfx = [(m.start(), m.group(1)) for m in
-               re.finditer(r"move\.w\s+#([^,\n]+?)\s*,\s*obGfx\(a0\)", t, re.I)]
-        for m in re.finditer(r"move\.l\s+#(Map_\w+)\s*,\s*obMap\(a0\)", t, re.I):
+               re.finditer(r"move\.w\s+#(.+?)\s*,\s*obGfx\(a\d\)", t, re.I)]
+        for m in re.finditer(r"move\.l\s+#(Map_\w+)\s*,\s*obMap\(a\d\)", t, re.I):
             nome = m.group(1)
             if nome in gfx_de or nome == "Map_Sonic":
                 continue
             prox = [e for pos, e in gfx if pos > m.start()]
             gfx_de[nome] = (prox or [e for _, e in gfx] or [None])[0]
 
+    log(f"diagnostico: {len(mapas)} mapas, {len(artes)} artes, "
+        f"{len(consts)} constantes, {len(plc)} entradas de PLC")
     objetos, sem = [], []
     for nome, caminho in sorted(mapas.items()):
         if nome == "Map_Sonic":
@@ -442,7 +470,8 @@ def descobrir_objetos(pals):
         ex = gfx_de.get(nome)
         v = avaliar(ex, consts) if ex else None
         if v is None:
-            sem.append(f"{nome}: sem valor de obGfx ({ex})")
+            falta = faltando(ex, consts) if ex else []
+            sem.append(f"{nome}: sem valor de obGfx ({ex}) faltam: {falta}")
             continue
         tile, linha = v & 0x7FF, (v >> 13) & 3
         alvo = None
@@ -479,8 +508,14 @@ def descobrir_objetos(pals):
         fonte = Fonte(arte, alvo[1], None, linha)
         frames = [(rot, pecas_mapa(q[rot]), fonte) for rot in ordem]
         pasta_nome = re.sub(r"[^\w.-]", "_", Path(caminho).stem)
-        zona = zona_de(zonas.get(alvo[0], []))
-        cat = categoria_de(pasta_nome)
+        zona = zona_de([ex or ""])
+        if zona == "comum":
+            zona = zona_de(zonas.get(alvo[0], []))
+        if zona in ("comum", "varias_fases"):
+            z2 = zona_de([pasta_nome, nome])
+            if z2 != "comum":
+                zona = z2
+        cat = categoria_de(f"{pasta_nome} {nome} {ex}")
         objetos.append({"nome": pasta_nome,
                         "pasta": SAIDA / "objetos" / zona / cat / pasta_nome,
                         "frames": frames, "arte": artes[alvo[0]],
@@ -506,11 +541,12 @@ def montar(pecas, fonte):
             for qx in range(w * 8):
                 sx = w * 8 - 1 - qx if xf else qx
                 sy = h * 8 - 1 - py if yf else py
-                at = fonte.tile(t + (sx // 8) * h + (sy // 8))
+                k = t + (sx // 8) * h + (sy // 8)
+                at = fonte.tile(k)
                 X, Y = x - x0 + qx, y - y0 + py
                 if not (0 <= X < W and 0 <= Y < H):
                     continue
-                ref = (at, sx % 8, sy % 8)
+                ref = (at, sx % 8, sy % 8, k)
                 if cob[Y][X] is None:
                     cob[Y][X] = ref
                     lin[Y][X] = linha
@@ -596,6 +632,86 @@ def exportar_artes_cruas(artes, pals, usados):
         im.save(pasta / (re.sub(r"[^\w.-]", "_", c.stem) + ".png"), transparency=0)
 
 
+# ------------------------------------------------------------ copia por quadro (Sonic)
+def entradas_de(local):
+    es = []
+    i = 0
+    while i < len(local):
+        ini = local[i]
+        c = 1
+        while i + c < len(local) and c < 16 and local[i + c] == ini + c:
+            c += 1
+        es.append((c, ini))
+        i += c
+    return es
+
+
+def reescrever_dplc(caminho, novos, troca):
+    saida = []
+    atual = None
+    feitos = set()
+    for l in ler(caminho).splitlines():
+        cod = l.split(";")[0]
+        if cod.strip() and not cod[0].isspace():
+            m = re.match(r"^([A-Za-z_][\w.]*)", cod)
+            if m:
+                atual = m.group(1)
+        partes = cod.strip().split(None, 1)
+        if partes and partes[0].lower() == "dplcentry" and atual in novos:
+            if atual not in feitos:
+                feitos.add(atual)
+                ind = l[:len(l) - len(l.lstrip())]
+                for c, ini in novos[atual]:
+                    a, b = (ini, c) if troca else (c, ini)
+                    saida.append(f"{ind}{partes[0]}\t{a}, {b}")
+            continue
+        saida.append(l)
+    Path(caminho).write_text("\n".join(saida) + "\n")
+
+
+def aplicar_copias(o, edicoes):
+    info = o["dplc"]
+    arte = o["frames"][0][2].arte
+    novos = {}
+    for i, ed in sorted(edicoes.items()):
+        rot, pecas, fonte = o["frames"][i]
+        rotulo = info["rotulos"][i]
+        if rotulo is None or rotulo in novos:
+            log(f"aviso: quadro {rot} compartilha DPLC; edicao aplicada direto na arte")
+            for (k, x, y), n in ed.items():
+                at = fonte.local[k]
+                if at is not None:
+                    arte.set(at, x, y, n)
+            continue
+        local = list(fonte.local)
+        base = len(arte.d)
+        por_slot = {}
+        for (k, x, y), n in ed.items():
+            por_slot.setdefault(k, []).append((x, y, n))
+        for k, pix in por_slot.items():
+            at = local[k]
+            if at is None or not 0 <= at < arte.n:
+                continue
+            nova = Arte.__new__(Arte)
+            nova.d = bytearray(arte.d[at * 32:(at + 1) * 32])
+            for x, y, n in pix:
+                nova.set(0, x, y, n)
+            local[k] = len(arte.d) // 32
+            arte.d += nova.d
+        if len(arte.d) // 32 > 0xFFF:
+            log("aviso: arte do Sonic passou do limite; quadro " + str(rot) + " editado direto")
+            del arte.d[base:]
+            for (k, x, y), n in ed.items():
+                at = fonte.local[k]
+                if at is not None:
+                    arte.set(at, x, y, n)
+            continue
+        novos[rotulo] = entradas_de(local)
+    if novos:
+        reescrever_dplc(info["caminho"], novos, info["troca"])
+        print(f"{len(novos)} quadro(s) do Sonic ganharam tiles proprios")
+
+
 # ------------------------------------------------------------ comandos
 def exportar(escopo):
     pals = paletas()
@@ -643,6 +759,7 @@ def importar(escopo):
     total = 0
     for o in objs:
         pasta = o["pasta"] / "frames"
+        edicoes = {}
         for i, (rot, pecas, fonte) in enumerate(o["frames"]):
             arq = pasta / nome_arq(o, i, rot)
             if not arq.exists():
@@ -666,8 +783,13 @@ def importar(escopo):
                     alvo = dono[Y][X] if a else cob[Y][X]
                     if not alvo or alvo[0] is None:
                         continue
-                    fonte.arte.set(alvo[0], alvo[1], alvo[2], n)
+                    if o.get("dplc") and fonte.local is not None:
+                        edicoes.setdefault(i, {})[(alvo[3], alvo[1], alvo[2])] = n
+                    else:
+                        fonte.arte.set(alvo[0], alvo[1], alvo[2], n)
                     total += 1
+        if edicoes:
+            aplicar_copias(o, edicoes)
     salvos = 0
     for a in _ARTES.values():
         if a.salvar():

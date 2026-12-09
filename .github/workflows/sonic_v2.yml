@@ -12,6 +12,7 @@ on:
           - exportar_todos
           - exportar_originais_sonic
           - exportar_originais_todos
+          - restaurar_sonic_original
           - importar_sonic
           - importar_todos
           - importar_e_compilar_sonic
@@ -42,6 +43,7 @@ jobs:
             *) ESC=sonic ;;
           esac
           case "$A" in
+            restaurar*) MODO=restaurar ;;
             exportar_originais*) MODO=originais ;;
             exportar*) MODO=exportar ;;
             importar_e_compilar*) MODO=importar_compilar ;;
@@ -52,12 +54,20 @@ jobs:
           echo "modo=$MODO" >> "$GITHUB_OUTPUT"
 
       - name: Baixar o jogo base original
-        if: steps.cfg.outputs.modo == 'originais'
+        if: steps.cfg.outputs.modo == 'originais' || steps.cfg.outputs.modo == 'restaurar'
         uses: actions/checkout@v4
         with:
           repository: sonicretro/s1disasm
           ref: AS
           path: base
+
+      - name: Restaurar arquivos do Sonic para o original
+        if: steps.cfg.outputs.modo == 'restaurar'
+        run: |
+          find base/artunc -maxdepth 1 -iname 'sonic.*' -exec cp {} artunc/ \;
+          find base/palette -maxdepth 1 -iname 'sonic.*' -exec cp {} palette/ \;
+          find base/_maps -maxdepth 1 -iname 'Sonic - Dynamic Gfx Script.*' -exec cp {} _maps/ \;
+          python tools/sprites.py export sonic
 
       - name: Exportar sprites
         if: steps.cfg.outputs.modo == 'exportar'
