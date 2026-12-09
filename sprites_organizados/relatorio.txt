@@ -1,25 +1,26 @@
+diagnostico: 24 mapas, 250 artes, 188 constantes, 188 entradas de PLC
 --- objetos que NAO foram resolvidos ---
-  Map_BossItems: sem valor de obGfx (ArtTile_Eggman_Weapons)
-  Map_CStom: sem valor de obGfx (None)
-  Map_Eggman: sem valor de obGfx (ArtTile_Eggman)
-  Map_Fire: sem valor de obGfx (ArtTile_MZ_Fireball)
-  Map_Flash: sem valor de obGfx (ArtTile_Giant_Ring_Flash|Tile_Pal2)
-  Map_GBall: sem valor de obGfx (ArtTile_GHZ_Giant_Ball|Tile_Pal3)
-  Map_GRing: sem valor de obGfx (ArtTile_Giant_Ring|Tile_Pal2)
-  Map_Geyser: sem valor de obGfx (ArtTile_MZ_Lava|Tile_Pal4|Tile_Prio)
-  Map_Hog: sem valor de obGfx (ArtTile_Ball_Hog|Tile_Pal2)
-  Map_LWall: sem valor de obGfx (None)
-  Map_PRock: sem valor de obGfx (ArtTile_GHZ_Purple_Rock|Tile_Pal4)
-  Map_SSRC: sem valor de obGfx (None)
-  Map_SSWalls: sem valor de obGfx (None)
-  Map_SS_Chaos: sem valor de obGfx (None)
-  Map_SS_Down: sem valor de obGfx (None)
-  Map_SS_Glass: sem valor de obGfx (None)
-  Map_SS_Shared: sem valor de obGfx (None)
-  Map_SS_Up: sem valor de obGfx (None)
-  Map_SStom: sem valor de obGfx (None)
-  Map_Shield: sem valor de obGfx (ArtTile_Shield)
-  Map_Splash: sem valor de obGfx (ArtTile_LZ_Splash|Tile_Pal3)
-  Map_UnkExplode: sem valor de obGfx (ArtTile_UnusedExplosion)
-  Map_Vanish: sem valor de obGfx (ArtTile_Warp)
+  Map_SSWalls: sem valor de obGfx (None) faltam: []
+  Map_SS_Chaos: sem valor de obGfx (None) faltam: []
+  Map_SS_Down: sem valor de obGfx (None) faltam: []
+  Map_SS_Glass: sem valor de obGfx (None) faltam: []
+  Map_SS_Shared: sem valor de obGfx (None) faltam: []
+  Map_SS_Up: sem valor de obGfx (None) faltam: []
 sonic: 87 quadros exportados
+Boss_Items: 1 quadros exportados
+Chained_Stompers: 1 quadros exportados
+Eggman: 1 quadros exportados
+Fireballs: 1 quadros exportados
+Ring_Flash: 1 quadros exportados
+GHZ_Ball: 1 quadros exportados
+Giant_Ring: 1 quadros exportados
+Lava_Geyser: 1 quadros exportados
+Ball_Hog: 1 quadros exportados
+Wall_of_Lava: 1 quadros exportados
+Purple_Rock: 1 quadros exportados
+SS_Result_Chaos_Emeralds: 1 quadros exportados
+Sideways_Stomper: 1 quadros exportados
+Shield_and_Invincibility: 1 quadros exportados
+Water_Splash: 1 quadros exportados
+Unused_Explosion: 1 quadros exportados
+Special_Stage_Entry__Unused_: 1 quadros exportados
