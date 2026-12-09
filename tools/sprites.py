@@ -615,4 +615,86 @@ def exportar(escopo):
         usados = {o["arte"] for o in objs if o["arte"]}
         exportar_artes_cruas(artes, pals, usados)
     indice = []
-    for o in s
+        for o in sorted(objs, key=lambda x: str(x["pasta"])):
+        indice.append(f"{o['pasta'].relative_to(SAIDA)}: {len(o['frames'])} quadros")
+    (SAIDA / "indice.txt").write_text("\n".join(indice))
+    (SAIDA / "relatorio.txt").write_text("\n".join(LOG))
+
+
+def importar(escopo):
+    pals = paletas()
+    objs = [objeto_sonic()]
+    if escopo == "todos":
+        extra, sem, _ = descobrir_objetos(pals)
+        objs += extra
+    cache = {}
+
+    def quant(p, linha):
+        r, g, b, a = p
+        if a < 128:
+            return 0
+        k = (linha, r, g, b)
+        if k not in cache:
+            pal = pals[linha]
+            cache[k] = min(range(1, 16), key=lambda i: (pal[i][0] - r) ** 2
+                           + (pal[i][1] - g) ** 2 + (pal[i][2] - b) ** 2)
+        return cache[k]
+
+    total = 0
+    for o in objs:
+        pasta = o["pasta"] / "frames"
+        for i, (rot, pecas, fonte) in enumerate(o["frames"]):
+            arq = pasta / nome_arq(o, i, rot)
+            if not arq.exists():
+                continue
+            r = montar(pecas, fonte)
+            if not r:
+                continue
+            W, H, idx, lin, dono, cob = r
+            im = Image.open(arq).convert("RGBA")
+            if im.size != (W, H):
+                print(f"aviso: {arq} mudou de tamanho, ignorado")
+                continue
+            px = im.load()
+            for Y in range(H):
+                for X in range(W):
+                    a = idx[Y][X]
+                    pal = pals[lin[Y][X]]
+                    n = quant(px[X, Y], lin[Y][X])
+                    if n == a or (n and a and pal[n] == pal[a]):
+                        continue
+                    alvo = dono[Y][X] if a else cob[Y][X]
+                    if not alvo or alvo[0] is None:
+                        continue
+                    fonte.arte.set(alvo[0], alvo[1], alvo[2], n)
+                    total += 1
+    salvos = 0
+    for a in _ARTES.values():
+        if a.salvar():
+            salvos += 1
+            print("arte atualizada:", a.caminho)
+    print(f"{total} pixels alterados em {salvos} arquivo(s) de arte")
+
+    pp = SAIDA / "sonic" / "paleta.png"
+    if pp.exists():
+        pal_p = achar("palette", "Sonic")
+        sw = Image.open(pp).convert("RGB")
+        dados = bytearray(pal_p.read_bytes())
+        escrever_pal(dados, [sw.getpixel((i * 16 + 8, 8)) for i in range(16)])
+        if bytes(dados) != pal_p.read_bytes():
+            pal_p.write_bytes(bytes(dados))
+            print("paleta do Sonic atualizada")
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if "--base" in args:
+        i = args.index("--base")
+        RAIZ = Path(args[i + 1])
+        del args[i:i + 2]
+    acao, escopo = args[0], (args[1] if len(args) > 1 else "sonic")
+    if acao == "import":
+        importar(escopo)
+        _ARTES.clear()
+        LOG.clear()
+    exportar(escopo)
