@@ -1,0 +1,98 @@
+name: Sprites organizados v2
+
+on:
+  workflow_dispatch:
+    inputs:
+      acao:
+        description: O que fazer
+        type: choice
+        default: exportar_sonic
+        options:
+          - exportar_sonic
+          - exportar_todos
+          - exportar_originais_sonic
+          - exportar_originais_todos
+          - importar_sonic
+          - importar_todos
+          - importar_e_compilar_sonic
+          - importar_e_compilar_todos
+          - compilar
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pillow
+
+      - name: Definir o que fazer
+        id: cfg
+        run: |
+          A="${{ inputs.acao }}"
+          case "$A" in
+            *_todos) ESC=todos ;;
+            *) ESC=sonic ;;
+          esac
+          case "$A" in
+            exportar_originais*) MODO=originais ;;
+            exportar*) MODO=exportar ;;
+            importar_e_compilar*) MODO=importar_compilar ;;
+            importar*) MODO=importar ;;
+            *) MODO=compilar ;;
+          esac
+          echo "esc=$ESC" >> "$GITHUB_OUTPUT"
+          echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+
+      - name: Baixar o jogo base original
+        if: steps.cfg.outputs.modo == 'originais'
+        uses: actions/checkout@v4
+        with:
+          repository: sonicretro/s1disasm
+          ref: AS
+          path: base
+
+      - name: Exportar sprites
+        if: steps.cfg.outputs.modo == 'exportar'
+        run: python tools/sprites.py export ${{ steps.cfg.outputs.esc }}
+
+      - name: Exportar sprites originais do jogo base
+        if: steps.cfg.outputs.modo == 'originais'
+        run: python tools/sprites.py export ${{ steps.cfg.outputs.esc }} --base base
+
+      - name: Importar sprites editados
+        if: steps.cfg.outputs.modo == 'importar' || steps.cfg.outputs.modo == 'importar_compilar'
+        run: python tools/sprites.py import ${{ steps.cfg.outputs.esc }}
+
+      - name: Salvar alteracoes no repositorio
+        if: steps.cfg.outputs.modo != 'compilar'
+        run: |
+          rm -rf base
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Sprites v2: ${{ inputs.acao }}"
+          git push
+
+      - name: Compilar ROM
+        if: steps.cfg.outputs.modo == 'importar_compilar' || steps.cfg.outputs.modo == 'compilar'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.3
+          lua5.3 build.lua
+          ls -la *.bin
+
+      - name: Baixar ROM
+        if: steps.cfg.outputs.modo == 'importar_compilar' || steps.cfg.outputs.modo == 'compilar'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonic1-rom
+          path: s1built.bin
+          if-no-files-found: error
