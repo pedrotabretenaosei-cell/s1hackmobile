@@ -1,4 +1,3 @@
-import difflib
 import os
 import re
 import shutil
@@ -323,13 +322,11 @@ def ler_quadros(caminho):
 ZONAS = [("SLZ", "Star_Light"), ("SYZ", "Spring_Yard"), ("SBZ", "Scrap_Brain"),
          ("GHZ", "Green_Hill"), ("LZ", "Labyrinth"), ("MZ", "Marble"), ("FZ", "Final")]
 CATEGORIAS = [
-    ("personagens", r"sonic|tails|ending|esn|continue|title"),
-    ("animais", r"animal|flicky|rabbit|chicken|penguin|seal|pig|squirrel|bird|worm"),
     ("chefes", r"boss|eggman|robotnik|prison|capsule|egg"),
     ("inimigos", r"buzz|crab|chopper|jaws|burro|moto|newt|yadrin|bat|ball ?hog|hog|"
                  r"orbinaut|orbi|caterkiller|bomb|basaran|enemy|splats"),
     ("itens", r"ring|monitor|spring|spike|shield|invinc|point|signpost|lamp|star|"
-              r"bumper"),
+              r"flicky|animal|bumper"),
     ("efeitos", r"fire|flash|splash|vanish|explo|geyser|bubble|lava|warp|smoke"),
     ("estagio_especial", r"(^|[ _])ss|special|chaos|glass"),
 ]
@@ -399,50 +396,6 @@ def objeto_sonic():
                                  for i in range(len(ordem))]}}
 
 
-def norm(s):
-    return re.sub(r"[^a-z0-9]", "", s.lower())
-
-
-def subseq(a, b):
-    it = iter(b)
-    return all(c in it for c in a)
-
-
-def linha_de_nomes(ex):
-    m = re.search(r"Tile_Pal(\d)", ex or "")
-    return (int(m.group(1)) - 1) & 3 if m else 0
-
-
-def palpite_arte(nome_mapa, necessario, validas):
-    chave = norm(re.sub(r"^Map_", "", nome_mapa))
-    if len(chave) < 3:
-        return None
-    pontos = []
-    for lab, caminho in validas.items():
-        sc = 0
-        for k in (norm(re.sub(r"^(Nem_|Art_|Unc_)", "", lab)), norm(Path(caminho).stem)):
-            if not k:
-                continue
-            r = difflib.SequenceMatcher(None, chave, k).ratio()
-            if len(k) >= 3 and (chave in k or k in chave):
-                r = max(r, 0.8)
-            elif subseq(chave, k):
-                r = max(r, 0.65)
-            sc = max(sc, r)
-        pontos.append((sc, lab))
-    pontos.sort(reverse=True)
-    for sc, lab in pontos[:8]:
-        if sc < 0.6:
-            break
-        try:
-            a = abrir_arte(RAIZ / validas[lab])
-        except Exception:
-            continue
-        if a.n >= necessario:
-            return lab, sc
-    return None
-
-
 def descobrir_objetos(pals):
     sa = RAIZ / "sonic.asm"
     txt = ler(sa) if sa.exists() else ""
@@ -450,15 +403,6 @@ def descobrir_objetos(pals):
              re.finditer(r'^\s*(Map_\w+)\s*:?\s*include\s+"([^"]+)"', txt, re.M | re.I)}
     artes = {m.group(1): m.group(2) for m in
              re.finditer(r'^\s*(\w+)\s*:?\s*binclude\s+"([^"]+)"', txt, re.M | re.I)}
-    # mapas que existem na pasta _maps mas nao foram achados no sonic.asm
-    ref = {c.replace("\\", "/").lower() for c in mapas.values()}
-    for p in sorted((RAIZ / "_maps").rglob("*.asm")):
-        rel = p.relative_to(RAIZ).as_posix()
-        if rel.lower() in ref or p.stem.lower() == "sonic":
-            continue
-        if re.search(r"dynamic|dplc|gfx script", p.stem, re.I):
-            continue
-        mapas["Map_" + re.sub(r"\W", "", p.stem)] = rel
 
     consts = dict(TILE_PADRAO)
     pend = []
@@ -480,7 +424,8 @@ def descobrir_objetos(pals):
     for nome, ex in pend[:10]:
         log(f"aviso: constante nao resolvida: {nome} = {ex.strip()}")
 
-    plc, plc_ign, por_nome, zonas = [], [], {}, {}
+    plc = []
+    zonas = {}
     for p in sorted((RAIZ / "_inc").rglob("*.asm")):
         atual_plc = ""
         for linha in ler(p).splitlines():
@@ -496,18 +441,11 @@ def descobrir_objetos(pals):
                 if not m:
                     continue
                 nome, ex = m.group(2), m.group(1)
-            if nome not in artes:
-                continue
-            for at in re.findall(r"ArtTile_\w+", ex):
-                lst = por_nome.setdefault(at, [])
-                if nome not in lst:
-                    lst.append(nome)
-            zonas.setdefault(nome, set()).add(atual_plc)
             v = avaliar(ex, consts)
-            if v is None:
+            if v is None or nome not in artes or IGNORAR_ARTE.search(nome):
                 continue
-            item = (v // 32 if v >= 0x800 else v, nome)
-            (plc_ign if IGNORAR_ARTE.search(nome) else plc).append(item)
+            plc.append((v // 32 if v >= 0x800 else v, nome))
+            zonas.setdefault(nome, set()).add(atual_plc)
 
     gfx_de = {}
     fontes = [sa] if sa.exists() else []
@@ -523,30 +461,41 @@ def descobrir_objetos(pals):
             prox = [e for pos, e in gfx if pos > m.start()]
             gfx_de[nome] = (prox or [e for _, e in gfx] or [None])[0]
 
-    validas = {k: v for k, v in artes.items()
-               if Path(v).parts and Path(v).parts[0] in ("artnem", "artunc")
-               and Path(v).suffix.lower() in (".nem", ".unc", ".bin")}
-    log(f"diagnostico: {len(mapas)} mapas, {len(artes)} artes, {len(consts)} constantes, "
-        f"{len(plc) + len(plc_ign)} entradas de PLC, {len(por_nome)} nomes ArtTile ligados")
-
-    def achar_numerico(tile):
-        for lista in (plc, plc_ign):
-            for t0, an in lista:
-                if t0 == tile:
-                    return an, 0
-            for t0, an in lista:
+    log(f"diagnostico: {len(mapas)} mapas, {len(artes)} artes, "
+        f"{len(consts)} constantes, {len(plc)} entradas de PLC")
+    objetos, sem = [], []
+    for nome, caminho in sorted(mapas.items()):
+        if nome == "Map_Sonic":
+            continue
+        ex = gfx_de.get(nome)
+        v = avaliar(ex, consts) if ex else None
+        if v is None:
+            falta = faltando(ex, consts) if ex else []
+            sem.append(f"{nome}: sem valor de obGfx ({ex}) faltam: {falta}")
+            continue
+        tile, linha = v & 0x7FF, (v >> 13) & 3
+        alvo = None
+        for t0, an in plc:
+            if t0 == tile:
+                alvo = (an, 0)
+                break
+        if not alvo:
+            for t0, an in plc:
                 if t0 < tile:
                     try:
                         a = abrir_arte(RAIZ / artes[an])
                     except Exception:
                         continue
                     if tile < t0 + a.n:
-                        return an, tile - t0
-        return None
-
-    objetos, sem = [], []
-    for nome, caminho in sorted(mapas.items()):
-        if nome == "Map_Sonic":
+                        alvo = (an, tile - t0)
+                        break
+        if not alvo:
+            sem.append(f"{nome}: nenhuma arte encontrada para o tile ${tile:X}")
+            continue
+        try:
+            arte = abrir_arte(RAIZ / artes[alvo[0]])
+        except Exception as e:
+            sem.append(f"{nome}: erro ao abrir {artes[alvo[0]]} ({e})")
             continue
         mp = RAIZ / caminho
         if not mp.exists():
@@ -554,59 +503,23 @@ def descobrir_objetos(pals):
             continue
         q, ordem = ler_quadros(mp)
         if not ordem:
-            sem.append(f"{nome}: formato do mapa nao reconhecido ({caminho})")
+            sem.append(f"{nome}: formato do mapa nao reconhecido")
             continue
-        ex = gfx_de.get(nome)
-        v = avaliar(ex, consts) if ex else None
-        linha = ((v >> 13) & 3) if v is not None else linha_de_nomes(ex)
-        cands, metodo = [], ""
-        for at in re.findall(r"ArtTile_\w+", ex or ""):
-            if at in por_nome:
-                cands = [(an, 0) for an in por_nome[at]]
-                metodo = "nome"
-                break
-        if not cands and v is not None:
-            r = achar_numerico(v & 0x7FF)
-            if r:
-                cands, metodo = [r], "tile"
-        if not cands:
-            pecas_todas = [pc for rot in ordem for pc in pecas_mapa(q[rot])]
-            nec = max([p[4] + p[2] * p[3] for p in pecas_todas] or [0])
-            g = palpite_arte(nome, nec, validas)
-            if g:
-                cands, metodo = [(g[0], 0)], f"palpite {g[1]:.2f}"
-        if not cands:
-            sem.append(f"{nome}: nenhuma arte encontrada (obGfx={ex})")
-            continue
-        base_nome = re.sub(r"[^\w.-]", "_", Path(caminho).stem)
-        for an, base in cands:
-            try:
-                arte = abrir_arte(RAIZ / artes[an])
-            except Exception as e:
-                sem.append(f"{nome}: erro ao abrir {artes[an]} ({e})")
-                continue
-            fonte = Fonte(arte, base, None, linha)
-            frames = [(rot, pecas_mapa(q[rot]), fonte) for rot in ordem]
-            zona = zona_de([ex or ""])
-            if zona == "comum":
-                zona = zona_de(zonas.get(an, []))
-            if zona in ("comum", "varias_fases"):
-                z2 = zona_de([base_nome, nome])
-                if z2 != "comum":
-                    zona = z2
-            cat = categoria_de(f"{base_nome} {nome} {ex}")
-            sub = Path(base_nome)
-            nome_obj = base_nome
-            if len(cands) > 1:
-                var = re.sub(r"[^\w.-]", "_", re.sub(r"^Nem_", "", an))
-                sub = sub / var
-                nome_obj = f"{base_nome}/{var}"
-            if metodo.startswith("palpite"):
-                log(f"palpite: {nome} -> {an} ({metodo})")
-            objetos.append({"nome": nome_obj,
-                            "pasta": SAIDA / "objetos" / zona / cat / sub,
-                            "frames": frames, "arte": artes[an],
-                            "grupos": grupos_de(ordem)})
+        fonte = Fonte(arte, alvo[1], None, linha)
+        frames = [(rot, pecas_mapa(q[rot]), fonte) for rot in ordem]
+        pasta_nome = re.sub(r"[^\w.-]", "_", Path(caminho).stem)
+        zona = zona_de([ex or ""])
+        if zona == "comum":
+            zona = zona_de(zonas.get(alvo[0], []))
+        if zona in ("comum", "varias_fases"):
+            z2 = zona_de([pasta_nome, nome])
+            if z2 != "comum":
+                zona = z2
+        cat = categoria_de(f"{pasta_nome} {nome} {ex}")
+        objetos.append({"nome": pasta_nome,
+                        "pasta": SAIDA / "objetos" / zona / cat / pasta_nome,
+                        "frames": frames, "arte": artes[alvo[0]],
+                        "grupos": grupos_de(ordem)})
     return objetos, sem, artes
 
 
@@ -801,8 +714,6 @@ def aplicar_copias(o, edicoes):
 
 # ------------------------------------------------------------ comandos
 def exportar(escopo):
-    if escopo == "todos" and (SAIDA / "objetos").exists():
-        shutil.rmtree(SAIDA / "objetos")
     pals = paletas()
     objs = [objeto_sonic()]
     exportar_paleta_sonic(pals)
