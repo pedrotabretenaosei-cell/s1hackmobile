@@ -1,1 +1,219 @@
+diagnostico: 131 mapas, 250 artes, 188 constantes, 193 entradas de PLC, 143 nomes ArtTile ligados
+palpite: Map_Animals1 -> Nem_Pig (palpite 0.71)
+palpite: Map_Animals2 -> Nem_Seal (palpite 0.78)
+palpite: Map_Animals3 -> Nem_Pig (palpite 0.71)
+palpite: Map_Basaran -> Nem_Basaran (palpite 1.00)
+palpite: Map_BigSpikedBall -> Nem_Ball (palpite 0.80)
+palpite: Map_BombEnemy -> Nem_Bomb (palpite 0.80)
+palpite: Map_Bridge -> Nem_Bridge (palpite 1.00)
+palpite: Map_BubblesandDrowningCountdown -> Nem_Bubbles (palpite 0.80)
+palpite: Map_Bumper -> Nem_Bumper (palpite 1.00)
+palpite: Map_Burrobot -> Nem_Burrobot (palpite 1.00)
+palpite: Map_BuzzBomber -> Nem_Buzz (palpite 0.80)
+palpite: Map_BuzzBomberMissile -> Nem_Buzz (palpite 0.80)
+palpite: Map_Caterkiller -> Nem_Cater (palpite 0.81)
+palpite: Map_Chopper -> Nem_Chopper (palpite 1.00)
+palpite: Map_CollapsingFloors -> Nem_FlapDoor (palpite 0.67)
+palpite: Map_ContinueScreen -> Nem_TitleSonic (palpite 0.60)
+palpite: Map_Crabmeat -> Nem_Crabmeat (palpite 1.00)
+palpite: Map_Credits -> Nem_JapNames (palpite 0.80)
+palpite: Map_Electrocuter -> Nem_Electric (palpite 0.89)
+palpite: Map_EndingSequenceEmeralds -> Nem_EndEm (palpite 0.78)
+palpite: Map_EndingSequenceSTH -> Nem_EndSonic (palpite 0.64)
+palpite: Map_EndingSequenceSonic -> Art_Sonic (palpite 0.80)
+palpite: Map_Explosions -> Nem_Explode (palpite 0.95)
+palpite: Map_Flamethrower -> Nem_GameOver (palpite 0.60)
+palpite: Map_FlappingDoor -> Nem_FlapDoor (palpite 0.92)
+palpite: Map_GHZEdgeWalls -> Nem_GhzWall2 (palpite 0.96)
+palpite: Map_GameOver -> Nem_GameOver (palpite 1.00)
+palpite: Map_Gargoyle -> Nem_Gargoyle (palpite 1.00)
+palpite: Map_GirderBlock -> Nem_Girder (palpite 0.80)
+palpite: Map_Harpoon -> Nem_Harpoon (palpite 1.00)
+palpite: Map_HiddenBonuses -> Nem_Bonus (palpite 1.00)
+palpite: Map_Lamppost -> Nem_Lamp (palpite 1.00)
+palpite: Map_MZBricks -> Nem_MzBlock (palpite 0.67)
+palpite: Map_MZLargeGreenGlassBlocks -> Nem_MzGlass (palpite 0.85)
+palpite: Map_MotoBug -> Nem_Motobug (palpite 1.00)
+palpite: Map_MovingBlocksLZ -> Nem_SLZ (palpite 0.80)
+palpite: Map_MovingBlocksMZandSBZ -> Nem_SBZ (palpite 0.80)
+palpite: Map_Newtron -> Nem_Newtron (palpite 1.00)
+palpite: Map_Orbinaut -> Nem_Orbinaut (palpite 1.00)
+palpite: Map_PlatformsSLZ -> Nem_SLZ (palpite 0.80)
+palpite: Map_PlatformsSYZ -> Nem_SYZ (palpite 0.80)
+palpite: Map_PrisonCapsule -> Nem_Prison (palpite 1.00)
+palpite: Map_PushableBlocks -> Nem_MzBlock (palpite 0.76)
+palpite: Map_RingsREV00 -> Nem_Ring (palpite 0.80)
+palpite: Map_RingsREV01 -> Nem_Ring (palpite 0.80)
+palpite: Map_Roller -> Nem_Roller (palpite 1.00)
+palpite: Map_RunningDisc -> Nem_SbzWheel1 (palpite 0.88)
+palpite: Map_SBZEggmansCrumblingFloor -> Nem_SBZ (palpite 0.80)
+palpite: Map_SBZSmallDoor -> Nem_SBZ (palpite 0.80)
+palpite: Map_SBZSpinningPlatforms -> Nem_SpinPform (palpite 0.97)
+palpite: Map_SBZStomperandDoor -> Nem_SBZ (palpite 0.80)
+palpite: Map_SBZVanishingPlatforms -> Nem_SBZ (palpite 0.80)
+palpite: Map_SLZBossSpikeball -> Nem_SLZ (palpite 0.80)
+palpite: Map_SLZCirclingPlatform -> Nem_SLZ (palpite 0.80)
+palpite: Map_SLZElevators -> Nem_SLZ (palpite 0.80)
+palpite: Map_SSWalls -> Nem_SSWalls (palpite 1.00)
+palpite: Map_SS_Down -> Nem_SSUpDown (palpite 0.86)
+palpite: Map_SS_Glass -> Nem_SSGlass (palpite 1.00)
+palpite: Map_SS_Up -> Nem_SSUpDown (palpite 0.80)
+palpite: Map_SYZBossBlocks -> Nem_SYZ (palpite 0.80)
+palpite: Map_SawsandPizzaCutters -> Nem_Cutter (palpite 0.80)
+palpite: Map_SeesawBall -> Nem_Seesaw (palpite 0.80)
+palpite: Map_Signpost -> Nem_SignPost (palpite 1.00)
+palpite: Map_SmashableGreenBlock -> Nem_MzBlock (palpite 0.62)
+palpite: Map_SmashableWalls -> Nem_SSWalls (palpite 0.67)
+palpite: Map_SpikedBallandChainLZ -> Nem_LzSpikeBall (palpite 0.81)
+palpite: Map_SpikedBallandChainSYZ -> Nem_SYZ (palpite 0.80)
+palpite: Map_SpikedPoleHelix -> Nem_SpikePole (palpite 0.75)
+palpite: Map_Spikes -> Nem_Spikes (palpite 1.00)
+palpite: Map_Springs -> Nem_HSpring (palpite 0.86)
+palpite: Map_SwingingPlatformsGHZ -> Nem_Swing (palpite 0.82)
+palpite: Map_SwingingPlatformsSLZ -> Nem_SlzSwing (palpite 0.82)
+palpite: Map_TitleCards -> Nem_TitleSonic (palpite 0.62)
+palpite: Map_TitleScreenSonic -> Nem_TitleSonic (palpite 1.00)
+palpite: Map_Trapdoor -> Nem_TrapDoor (palpite 1.00)
+palpite: Map_TryAgainEndEggman -> Nem_TryAgain (palpite 0.80)
+palpite: Map_UnusedSonicFace -> Art_Sonic (palpite 0.80)
+palpite: Map_WaterSurface -> Nem_Water (palpite 0.92)
+palpite: Map_Yadrin -> Nem_Yadrin (palpite 1.00)
+--- objetos que NAO foram resolvidos ---
+  Map_Button: nenhuma arte encontrada (obGfx=None)
+  Map_CollapsingLedge: nenhuma arte encontrada (obGfx=None)
+  Map_EggmanScrapBrain2: nenhuma arte encontrada (obGfx=None)
+  Map_FZDamagedEggmobile: nenhuma arte encontrada (obGfx=None)
+  Map_FZEggmansCylinders: nenhuma arte encontrada (obGfx=None)
+  Map_FZEggmobileLegs: nenhuma arte encontrada (obGfx=None)
+  Map_FloatingBlocksandDoors: nenhuma arte encontrada (obGfx=None)
+  Map_GrassSwitch: nenhuma arte encontrada (obGfx=None)
+  Map_InvisibleBarriers: nenhuma arte encontrada (obGfx=None)
+  Map_LZBlocks: nenhuma arte encontrada (obGfx=None)
+  Map_LZConveyor: nenhuma arte encontrada (obGfx=None)
+  Map_LavaTag: formato do mapa nao reconhecido (_maps/Lava Tag.asm)
+  Map_MZLargeGrassyPlatforms: nenhuma arte encontrada (obGfx=None)
+  Map_PlasmaBallLauncher: nenhuma arte encontrada (obGfx=None)
+  Map_PlasmaBalls: nenhuma arte encontrada (obGfx=None)
+  Map_PlatformsGHZ: nenhuma arte encontrada (obGfx=None)
+  Map_Platformsunused: nenhuma arte encontrada (obGfx=None)
+  Map_PolethatBreaks: nenhuma arte encontrada (obGfx=None)
+  Map_PressStartandTM: nenhuma arte encontrada (obGfx=None)
+  Map_RotatingJunction: nenhuma arte encontrada (obGfx=None)
+  Map_SS_Chaos: nenhuma arte encontrada (obGfx=None)
+  Map_SS_Shared: nenhuma arte encontrada (obGfx=None)
+  Map_Scenery: nenhuma arte encontrada (obGfx=None)
+  Map_Staircase: nenhuma arte encontrada (obGfx=None)
+  Map_Waterfalls: nenhuma arte encontrada (obGfx=None)
+  Map__MapMacros: formato do mapa nao reconhecido (_maps/_MapMacros.asm)
 sonic: 87 quadros exportados
+Animals_1: 1 quadros exportados
+Animals_2: 1 quadros exportados
+Animals_3: 1 quadros exportados
+Basaran: 1 quadros exportados
+Big_Spiked_Ball: 1 quadros exportados
+Bomb_Enemy: 1 quadros exportados
+Boss_Items: 1 quadros exportados
+Bridge: 1 quadros exportados
+Bubbles_and_Drowning_Countdown: 1 quadros exportados
+Bumper: 1 quadros exportados
+Burrobot: 1 quadros exportados
+Buzz_Bomber: 1 quadros exportados
+Buzz_Bomber_Missile: 1 quadros exportados
+Chained_Stompers: 1 quadros exportados
+Caterkiller: 1 quadros exportados
+Chopper: 1 quadros exportados
+Collapsing_Floors: 1 quadros exportados
+Continue_Screen: 1 quadros exportados
+Crabmeat: 1 quadros exportados
+Credits: 1 quadros exportados
+Eggman/Eggman: 1 quadros exportados
+Eggman/Sbz2Eggman: 1 quadros exportados
+Electrocuter: 1 quadros exportados
+Ending_Sequence_Emeralds: 1 quadros exportados
+Ending_Sequence_STH: 1 quadros exportados
+Ending_Sequence_Sonic: 1 quadros exportados
+Explosions: 2 quadros exportados
+Fan: 1 quadros exportados
+Fireballs: 1 quadros exportados
+Flamethrower: 1 quadros exportados
+Flapping_Door: 1 quadros exportados
+Ring_Flash: 1 quadros exportados
+GHZ_Ball: 1 quadros exportados
+GHZ_Edge_Walls: 1 quadros exportados
+Giant_Ring: 1 quadros exportados
+Game_Over: 1 quadros exportados
+Gargoyle: 1 quadros exportados
+Lava_Geyser: 1 quadros exportados
+Girder_Block: 1 quadros exportados
+HUD: 1 quadros exportados
+Harpoon: 1 quadros exportados
+Hidden_Bonuses: 1 quadros exportados
+Ball_Hog: 1 quadros exportados
+Jaws: 1 quadros exportados
+Wall_of_Lava: 1 quadros exportados
+Lamppost: 1 quadros exportados
+Light/GHZ_1st: 1 quadros exportados
+Light/GHZ_2nd: 1 quadros exportados
+Light/LZ: 1 quadros exportados
+Light/MZ: 1 quadros exportados
+Light/SLZ: 1 quadros exportados
+Light/SYZ: 1 quadros exportados
+Light/SBZ: 1 quadros exportados
+MZ_Bricks: 1 quadros exportados
+MZ_Large_Green_Glass_Blocks: 1 quadros exportados
+Monitor: 1 quadros exportados
+Moto_Bug: 1 quadros exportados
+Moving_Blocks__LZ_: 1 quadros exportados
+Moving_Blocks__MZ_and_SBZ_: 1 quadros exportados
+Newtron: 1 quadros exportados
+Orbinaut: 1 quadros exportados
+Purple_Rock: 1 quadros exportados
+Platforms__SLZ_: 1 quadros exportados
+Platforms__SYZ_: 1 quadros exportados
+Points: 1 quadros exportados
+Prison_Capsule: 1 quadros exportados
+Pushable_Blocks: 1 quadros exportados
+Pylon: 1 quadros exportados
+Rings__REV00_: 1 quadros exportados
+Rings__REV01_: 1 quadros exportados
+Roller: 1 quadros exportados
+Running_Disc: 1 quadros exportados
+SBZ_Eggman_s_Crumbling_Floor: 1 quadros exportados
+SBZ_Small_Door: 1 quadros exportados
+SBZ_Spinning_Platforms: 1 quadros exportados
+SBZ_Stomper_and_Door: 1 quadros exportados
+SBZ_Vanishing_Platforms: 1 quadros exportados
+SLZ_Boss_Spikeball: 1 quadros exportados
+SLZ_Circling_Platform: 1 quadros exportados
+SLZ_Elevators: 1 quadros exportados
+SS_Result_Chaos_Emeralds: 1 quadros exportados
+SS_Walls: 1 quadros exportados
+SS_DOWN_Block: 1 quadros exportados
+SS_Glass_Block: 1 quadros exportados
+SS_UP_Block: 1 quadros exportados
+Sideways_Stomper: 1 quadros exportados
+SYZ_Boss_Blocks: 1 quadros exportados
+Saws_and_Pizza_Cutters: 1 quadros exportados
+Seesaw: 1 quadros exportados
+Seesaw_Ball: 1 quadros exportados
+Shield_and_Invincibility: 1 quadros exportados
+Signpost: 1 quadros exportados
+Smashable_Green_Block: 1 quadros exportados
+Smashable_Walls: 1 quadros exportados
+Spiked_Ball_and_Chain__LZ_: 1 quadros exportados
+Spiked_Ball_and_Chain__SYZ_: 1 quadros exportados
+Spiked_Pole_Helix: 1 quadros exportados
+Spikes: 1 quadros exportados
+Water_Splash: 1 quadros exportados
+Springs: 1 quadros exportados
+Swinging_Platforms__GHZ_: 1 quadros exportados
+Swinging_Platforms__SLZ_: 1 quadros exportados
+Title_Cards: 30 quadros exportados
+Title_Screen_Sonic: 1 quadros exportados
+Trapdoor: 1 quadros exportados
+Try_Again___End_Eggman: 1 quadros exportados
+Unused_Explosion: 1 quadros exportados
+Unused_Sonic_Face: 1 quadros exportados
+Special_Stage_Entry__Unused_: 1 quadros exportados
+Water_Surface: 1 quadros exportados
+Yadrin: 1 quadros exportados
